@@ -1,0 +1,83 @@
+@model ECommerceMarketplace.ViewModels.Order.CheckoutVM
+@{
+    ViewData["Title"] = "Order Checkout";
+}
+
+<div class="row justify-content-center my-4">
+    <div class="col-md-9 col-lg-8 col-xl-7">
+        <div class="page-header text-center mb-4">
+            <h1 class="page-header-title justify-content-center">
+                <i class="bi bi-bag-check-fill text-primary"></i> Complete Your Purchase
+            </h1>
+            <p class="page-header-subtitle">Provide your delivery information to place your order with verified marketplace sellers.</p>
+        </div>
+
+        <div class="card-modern shadow-lg border-0">
+            <div class="card-modern-header bg-light">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-truck text-primary me-2"></i> Shipping &amp; Delivery Details</h5>
+            </div>
+            <div class="card-modern-body p-4 p-md-5">
+                <form asp-controller="Order" asp-action="Checkout" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-modern alert-modern-danger py-2 small mb-3" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="ShippingAddress" class="form-label-modern"></label>
+                        <div class="input-group input-group-modern">
+                            <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                            <input asp-for="ShippingAddress" class="form-control form-control-modern" placeholder="e.g. 123 Main Street, Apt 4B" autofocus />
+                        </div>
+                        <span asp-validation-for="ShippingAddress" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="City" class="form-label-modern"></label>
+                            <div class="input-group input-group-modern">
+                                <span class="input-group-text"><i class="bi bi-buildings"></i></span>
+                                <input asp-for="City" class="form-control form-control-modern" placeholder="City" />
+                            </div>
+                            <span asp-validation-for="City" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PostalCode" class="form-label-modern"></label>
+                            <div class="input-group input-group-modern">
+                                <span class="input-group-text"><i class="bi bi-mailbox"></i></span>
+                                <input asp-for="PostalCode" class="form-control form-control-modern" placeholder="Postal / Zip Code" />
+                            </div>
+                            <span asp-validation-for="PostalCode" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="PhoneNumber" class="form-label-modern"></label>
+                        <div class="input-group input-group-modern">
+                            <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                            <input asp-for="PhoneNumber" class="form-control form-control-modern" placeholder="+1 555 000 0000" />
+                        </div>
+                        <span asp-validation-for="PhoneNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="CustomerNotes" class="form-label-modern"></label>
+                        <textarea asp-for="CustomerNotes" class="form-control form-control-modern" rows="3" placeholder="Any special delivery instructions or requests for the seller..."></textarea>
+                        <span asp-validation-for="CustomerNotes" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 pt-3 border-top">
+                        <a asp-controller="Cart" asp-action="Index" class="btn btn-modern-secondary w-100 w-sm-auto order-2 order-sm-1">
+                            <i class="bi bi-arrow-left"></i> Back to Cart
+                        </a>
+                        <button type="submit" class="btn btn-modern-primary btn-lg px-4 w-100 w-sm-auto order-1 order-sm-2">
+                            <i class="bi bi-shield-lock-fill"></i> Confirm &amp; Place Order
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

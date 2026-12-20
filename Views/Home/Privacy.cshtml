@@ -1,0 +1,47 @@
+@{
+    ViewData["Title"] = "Privacy & Data Policy";
+}
+
+<div class="row justify-content-center my-4">
+    <div class="col-md-9 col-lg-8">
+        <div class="page-header mb-4">
+            <h1 class="page-header-title">
+                <i class="bi bi-shield-check text-primary"></i> Privacy &amp; Security Policy
+            </h1>
+            <p class="page-header-subtitle">How we protect buyer and seller privacy and handle marketplace transaction data.</p>
+        </div>
+
+        <div class="card-modern shadow-sm border-0 mb-4">
+            <div class="card-modern-header">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-lock text-primary me-2"></i> Data Privacy Principles</h5>
+            </div>
+            <div class="card-modern-body p-4 p-md-5">
+                <div class="mb-4">
+                    <h6 class="fw-bold text-dark mb-2">1. Secure Authentication &amp; Role-Based Authorization</h6>
+                    <p class="text-secondary mb-0">
+                        Our platform uses ASP.NET Core Identity with hashed credentials and strict role partitioning (Customer, Seller, Administrator) to protect user accounts and sensitive information.
+                    </p>
+                </div>
+
+                <div class="mb-4">
+                    <h6 class="fw-bold text-dark mb-2">2. Order &amp; Delivery Information</h6>
+                    <p class="text-secondary mb-0">
+                        Delivery addresses and contact information provided during checkout are strictly shared only with the sellers fulfilling the ordered items to ensure accurate fulfillment.
+                    </p>
+                </div>
+
+                <div>
+                    <h6 class="fw-bold text-dark mb-2">3. Marketplace Integrity</h6>
+                    <p class="text-secondary mb-0">
+                        Product reviews are verified to ensure that only purchasers who completed an order can submit ratings and feedback.
+                    </p>
+                </div>
+            </div>
+            <div class="card-modern-footer text-end">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-modern-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Homepage
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

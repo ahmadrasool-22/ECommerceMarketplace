@@ -1,0 +1,165 @@
+@model ECommerceMarketplace.ViewModels.Wishlist.WishlistVM
+@{
+    ViewData["Title"] = "My Wishlist";
+}
+
+<div class="my-4">
+    <!-- Header -->
+    <div class="page-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div>
+            <h1 class="page-header-title">
+                <i class="bi bi-heart-fill text-danger"></i> My Wishlist
+            </h1>
+            <p class="page-header-subtitle">Saved items you want to keep an eye on and purchase later.</p>
+        </div>
+        @if (!Model.IsEmpty)
+        {
+            <span class="badge-modern badge-danger-modern fs-6 px-3 py-2">
+                @Model.TotalCount @(Model.TotalCount == 1 ? "Item" : "Items") Saved
+            </span>
+        }
+    </div>
+
+    @if (Model.IsEmpty)
+    {
+        <div class="card-modern shadow-sm border-0">
+            <div class="empty-state">
+                <div class="stat-card-icon-bubble bg-danger bg-opacity-10 text-danger mx-auto mb-3" style="width: 72px; height: 72px; font-size: 2.25rem;">
+                    <i class="bi bi-heart"></i>
+                </div>
+                <h3 class="empty-state-title">Your wishlist is empty</h3>
+                <p class="empty-state-text">Explore our marketplace catalog and click the heart icon on any product to save your favorites!</p>
+                <a asp-controller="Store" asp-action="Index" class="btn btn-modern-primary btn-lg">
+                    <i class="bi bi-grid"></i> Browse Marketplace
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card-modern shadow-sm border-0">
+            <div class="card-modern-body p-0">
+                <div class="table-responsive">
+                    <table class="table-modern table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px;">Product</th>
+                                <th>Details</th>
+                                <th>Price</th>
+                                <th>Stock Status</th>
+                                <th>Date Added</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr class="@(item.IsAvailable ? "" : "table-secondary text-muted")">
+                                    <!-- Image -->
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(item.ProductImageUrl))
+                                        {
+                                            <img src="@item.ProductImageUrl" alt="@item.ProductName" class="rounded-3 shadow-xs" style="width: 60px; height: 60px; object-fit: cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="rounded-3 bg-light d-flex align-items-center justify-content-center text-secondary border" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                                                <i class="bi bi-box-seam text-muted"></i>
+                                            </div>
+                                        }
+                                    </td>
+
+                                    <!-- Details -->
+                                    <td>
+                                        @if (item.IsDeleted || !item.IsCategoryActive)
+                                        {
+                                            <span class="fw-bold text-muted">@item.ProductName</span>
+                                        }
+                                        else
+                                        {
+                                            <a asp-controller="Store" asp-action="Details" asp-route-id="@item.ProductId" class="fw-bold text-dark d-block">
+                                                @item.ProductName
+                                            </a>
+                                        }
+                                        <small class="text-muted">@item.CategoryName</small>
+                                    </td>
+
+                                    <!-- Price -->
+                                    <td class="fw-semibold text-dark">
+                                        $@item.Price.ToString("0.00")
+                                    </td>
+
+                                    <!-- Stock Status -->
+                                    <td>
+                                        @if (item.IsDeleted || !item.IsCategoryActive)
+                                        {
+                                            <span class="badge-modern badge-secondary-modern">Unavailable</span>
+                                        }
+                                        else if (item.IsOutOfStock)
+                                        {
+                                            <span class="badge-modern badge-danger-modern">Out of Stock</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-modern badge-success-modern">In Stock (@item.AvailableQuantity)</span>
+                                        }
+                                    </td>
+
+                                    <!-- Date Added -->
+                                    <td class="text-muted small">
+                                        @item.DateAdded.ToString("MMM dd, yyyy")
+                                    </td>
+
+                                    <!-- Actions -->
+                                    <td class="text-end">
+                                        <div class="d-inline-flex gap-2">
+                                            @if (item.IsAvailable)
+                                            {
+                                                <form asp-controller="Wishlist" asp-action="AddToCart" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="productId" value="@item.ProductId" />
+                                                    <button type="submit" class="btn btn-sm btn-modern-primary" title="Move to Cart">
+                                                        <i class="bi bi-cart-plus"></i> Add to Cart
+                                                    </button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <button type="button" class="btn btn-sm btn-modern-secondary" disabled title="Product is currently unavailable">
+                                                    <i class="bi bi-cart-x"></i> Unavailable
+                                                </button>
+                                            }
+
+                                            <form id="remove-wishlist-@item.WishlistItemId" asp-controller="Wishlist" asp-action="Remove" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="wishlistItemId" value="@item.WishlistItemId" />
+                                                <button type="button" class="btn btn-sm btn-outline-danger" title="Remove from Wishlist"
+                                                        data-bs-toggle="modal" data-bs-target="#nxConfirmModal"
+                                                        data-confirm-title="Remove from Wishlist?"
+                                                        data-confirm-message="Are you sure you want to remove this product from your wishlist?"
+                                                        data-confirm-target="@item.ProductName"
+                                                        data-confirm-type="danger"
+                                                        data-confirm-btn-text="Remove Item"
+                                                        data-confirm-btn-loading="Removing..."
+                                                        data-confirm-icon="bi-trash3"
+                                                        data-form-id="remove-wishlist-@item.WishlistItemId">
+                                                    <i class="bi bi-trash3"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <a asp-controller="Store" asp-action="Index" class="btn btn-modern-secondary">
+                <i class="bi bi-arrow-left"></i> Continue Shopping
+            </a>
+        </div>
+    }
+</div>

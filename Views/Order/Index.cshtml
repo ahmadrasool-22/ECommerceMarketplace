@@ -1,0 +1,98 @@
+@model List<ECommerceMarketplace.ViewModels.Order.OrderListItemVM>
+@{
+    ViewData["Title"] = "My Orders";
+}
+
+<div class="my-4">
+    <!-- Header -->
+    <div class="page-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div>
+            <h1 class="page-header-title">
+                <i class="bi bi-box-seam-fill text-primary"></i> My Order History
+            </h1>
+            <p class="page-header-subtitle">Track your marketplace purchases, delivery milestones, and order summaries.</p>
+        </div>
+        <div>
+            <span class="badge-modern badge-primary-modern fs-6 px-3 py-2">
+                @Model.Count @(Model.Count == 1 ? "Order" : "Orders") Placed
+            </span>
+        </div>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="card-modern shadow-sm border-0">
+            <div class="empty-state">
+                <div class="stat-card-icon-bubble bg-primary bg-opacity-10 text-primary mx-auto mb-3" style="width: 72px; height: 72px; font-size: 2.25rem;">
+                    <i class="bi bi-receipt"></i>
+                </div>
+                <h4 class="empty-state-title">No Orders Placed Yet</h4>
+                <p class="empty-state-text">You haven't placed any orders in our marketplace yet. Explore our curated store to start shopping!</p>
+                <a asp-controller="Store" asp-action="Index" class="btn btn-modern-primary btn-lg">
+                    <i class="bi bi-grid"></i> Browse Marketplace
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card-modern shadow-sm border-0">
+            <div class="card-modern-body p-0">
+                <div class="table-responsive">
+                    <table class="table-modern table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Order Reference</th>
+                                <th>Date Placed</th>
+                                <th>Items</th>
+                                <th>Total Amount</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model)
+                            {
+                                var badgeClass = order.OrderStatus switch
+                                {
+                                    ECommerceMarketplace.Models.Enums.OrderStatus.Pending => "badge-warning-modern",
+                                    ECommerceMarketplace.Models.Enums.OrderStatus.Confirmed => "badge-info-modern",
+                                    ECommerceMarketplace.Models.Enums.OrderStatus.Shipped => "badge-primary-modern",
+                                    ECommerceMarketplace.Models.Enums.OrderStatus.Delivered => "badge-success-modern",
+                                    ECommerceMarketplace.Models.Enums.OrderStatus.Cancelled => "badge-danger-modern",
+                                    _ => "badge-secondary-modern"
+                                };
+
+                                <tr>
+                                    <td>
+                                        <span class="fw-bold font-monospace text-primary">#@order.OrderNumber</span>
+                                    </td>
+                                    <td>
+                                        <div>@order.OrderDate.ToString("MMM dd, yyyy")</div>
+                                        <small class="text-muted">@order.OrderDate.ToString("HH:mm") UTC</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge-modern badge-secondary-modern">
+                                            @order.ItemCount @(order.ItemCount == 1 ? "item" : "items")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-dark fs-6">$@order.TotalAmount.ToString("0.00")</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-modern @badgeClass">@order.OrderStatus</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <a asp-controller="Order" asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-modern-outline">
+                                            View Details &rarr;
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

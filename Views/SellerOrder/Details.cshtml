@@ -1,0 +1,195 @@
+@model ECommerceMarketplace.ViewModels.SellerOrder.SellerOrderDetailsVM
+@{
+    ViewData["Title"] = "Order #" + Model.OrderNumber + " - Seller Details";
+    var badgeClass = Model.OrderStatus switch
+    {
+        ECommerceMarketplace.Models.Enums.OrderStatus.Pending => "badge-warning-modern",
+        ECommerceMarketplace.Models.Enums.OrderStatus.Confirmed => "badge-info-modern",
+        ECommerceMarketplace.Models.Enums.OrderStatus.Shipped => "badge-primary-modern",
+        ECommerceMarketplace.Models.Enums.OrderStatus.Delivered => "badge-success-modern",
+        ECommerceMarketplace.Models.Enums.OrderStatus.Cancelled => "badge-danger-modern",
+        _ => "badge-secondary-modern"
+    };
+}
+
+<div class="my-4">
+    <!-- Header -->
+    <div class="page-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <h1 class="page-header-title mb-0">Order Fulfillment Details</h1>
+                <span class="badge-modern @badgeClass fs-6 px-3 py-1">@Model.OrderStatus</span>
+            </div>
+            <p class="page-header-subtitle">
+                Order <span class="font-monospace fw-bold text-success">#@Model.OrderNumber</span> &bull; Placed @Model.OrderDate.ToString("MMM dd, yyyy HH:mm") UTC
+            </p>
+        </div>
+        <div>
+            <a asp-controller="SellerOrder" asp-action="Index" class="btn btn-modern-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Orders
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Order Items Column -->
+        <div class="col-lg-8">
+            <div class="card-modern shadow-sm border-0 mb-4">
+                <div class="card-modern-header">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-box-seam text-success"></i> Your Products in this Order</h5>
+                </div>
+                <div class="card-modern-body p-0">
+                    <div class="table-responsive">
+                        <table class="table-modern table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width: 70px;">Image</th>
+                                    <th>Product</th>
+                                    <th>Unit Price</th>
+                                    <th class="text-center">Qty</th>
+                                    <th class="text-end">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(item.ProductImageUrl))
+                                            {
+                                                <img src="@item.ProductImageUrl" alt="@item.ProductName" class="rounded-3 shadow-xs" style="width: 55px; height: 55px; object-fit: cover;" />
+                                            }
+                                            else
+                                            {
+                                                <div class="rounded-3 bg-light d-flex align-items-center justify-content-center text-secondary border" style="width: 55px; height: 55px; font-size: 1.4rem;">
+                                                    <i class="bi bi-box-seam text-muted"></i>
+                                                </div>
+                                            }
+                                        </td>
+                                        <td class="fw-semibold text-dark">@item.ProductName</td>
+                                        <td>$@item.UnitPrice.ToString("0.00")</td>
+                                        <td class="text-center">
+                                            <span class="badge-modern badge-secondary-modern">@item.Quantity</span>
+                                        </td>
+                                        <td class="text-end fw-bold text-success">$@item.SubTotal.ToString("0.00")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="bg-light">
+                                <tr>
+                                    <td colspan="4" class="text-end fw-bold fs-5 py-3">Your Fulfillment Subtotal:</td>
+                                    <td class="text-end fw-extrabold fs-5 text-success py-3">$@Model.SellerTotal.ToString("0.00")</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fulfillment & Status Column -->
+        <div class="col-lg-4">
+            <!-- Status Update Card -->
+            <div class="card-modern shadow-sm border-0 mb-4">
+                <div class="card-modern-header">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-arrow-repeat text-primary"></i> Order Status Management</h6>
+                </div>
+                <div class="card-modern-body p-4">
+                    <div class="mb-3">
+                        <small class="text-muted d-block fw-semibold">Current State</small>
+                        <span class="badge-modern @badgeClass fs-6 px-3 py-1 mt-1">@Model.OrderStatus</span>
+                    </div>
+
+                    @if (Model.IsTerminalStatus)
+                    {
+                        <div class="alert alert-modern alert-modern-secondary mb-0 small">
+                            <i class="bi bi-info-circle me-1"></i> This order is in terminal state (<strong>@Model.OrderStatus</strong>) and can no longer be updated.
+                        </div>
+                        @if (Model.OrderStatus == ECommerceMarketplace.Models.Enums.OrderStatus.Cancelled && !string.IsNullOrEmpty(Model.CancellationReason))
+                        {
+                            <div class="mt-3 p-3 bg-danger bg-opacity-10 border border-danger rounded-3 small text-danger">
+                                <strong>Cancellation Reason:</strong> @Model.CancellationReason
+                            </div>
+                        }
+                    }
+                    else if (Model.AllowedNextStatuses.Any())
+                    {
+                        <form asp-controller="SellerOrder" asp-action="UpdateStatus" method="post" class="mt-3">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="OrderId" value="@Model.OrderId" />
+
+                            <div class="mb-3">
+                                <label class="form-label-modern">Update Status To</label>
+                                <select name="NewStatus" class="form-select form-select-modern" id="statusSelect" onchange="toggleCancelReason()">
+                                    @foreach (var status in Model.AllowedNextStatuses)
+                                    {
+                                        <option value="@status">@status</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="mb-3 d-none" id="cancelReasonDiv">
+                                <label class="form-label-modern text-danger">Cancellation Reason (Required)</label>
+                                <input type="text" name="CancellationReason" class="form-control form-control-modern" placeholder="e.g. Out of stock, damaged inventory..." />
+                            </div>
+
+                            <button type="button" class="btn btn-modern-primary w-100" data-bs-toggle="modal" data-bs-target="#nxConfirmModal"
+                                    data-confirm-status-select="#statusSelect"
+                                    data-confirm-status-from="@Model.OrderStatus"
+                                    data-confirm-target="Order #@Model.OrderNumber">
+                                <i class="bi bi-check2-circle"></i> Update Order Status
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+
+            <!-- Customer Shipping Info -->
+            <div class="card-modern shadow-sm border-0 mb-4">
+                <div class="card-modern-header">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-geo-alt text-primary"></i> Customer Delivery Address</h6>
+                </div>
+                <div class="card-modern-body p-4">
+                    <div class="mb-2">
+                        <small class="text-muted d-block fw-semibold">Street Address</small>
+                        <span class="fw-medium text-dark">@Model.ShippingAddress</span>
+                    </div>
+                    <div class="mb-2">
+                        <small class="text-muted d-block fw-semibold">City &amp; Postal Code</small>
+                        <span class="text-dark">@Model.City, @Model.PostalCode</span>
+                    </div>
+                    <div>
+                        <small class="text-muted d-block fw-semibold">Contact Phone</small>
+                        <span class="text-dark">📞 @Model.PhoneNumber</span>
+                    </div>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.CustomerNotes))
+            {
+                <div class="card-modern shadow-sm border-0">
+                    <div class="card-modern-header">
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-chat-left-text text-primary"></i> Customer Notes</h6>
+                    </div>
+                    <div class="card-modern-body p-4">
+                        <p class="text-secondary mb-0 small fst-italic">"@Model.CustomerNotes"</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleCancelReason() {
+        var select = document.getElementById('statusSelect');
+        var reasonDiv = document.getElementById('cancelReasonDiv');
+        if (select && reasonDiv) {
+            if (select.value === 'Cancelled') {
+                reasonDiv.classList.remove('d-none');
+            } else {
+                reasonDiv.classList.add('d-none');
+            }
+        }
+    }
+</script>

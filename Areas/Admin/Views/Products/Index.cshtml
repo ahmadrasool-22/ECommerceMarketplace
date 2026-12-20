@@ -1,0 +1,155 @@
+@model List<ECommerceMarketplace.ViewModels.AdminProduct.AdminProductListItemVM>
+@{
+    ViewData["Title"] = "Product Oversight & Moderation";
+}
+
+<div class="my-4">
+    <!-- Header -->
+    <div class="page-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div>
+            <h1 class="page-header-title">
+                <i class="bi bi-tags-fill text-info"></i> Product Catalog Oversight
+            </h1>
+            <p class="page-header-subtitle">Monitor all marketplace listings across all sellers, soft-delete inappropriate items, or restore listings.</p>
+        </div>
+        <div>
+            <span class="badge-modern badge-secondary-modern fs-6 px-3 py-2">
+                @Model.Count @(Model.Count == 1 ? "Product" : "Products") Total
+            </span>
+        </div>
+    </div>
+
+    <div class="card-modern shadow-sm border-0">
+        <div class="card-modern-body p-0">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="empty-state">
+                    <div class="stat-card-icon-bubble bg-info bg-opacity-10 text-info mx-auto mb-3" style="width: 72px; height: 72px; font-size: 2.25rem;">
+                        <i class="bi bi-tags"></i>
+                    </div>
+                    <h4 class="empty-state-title">No Products in Marketplace</h4>
+                    <p class="empty-state-text">There are currently no products listed by sellers.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table-modern table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width:70px;">Image</th>
+                                <th>Product</th>
+                                <th>Category</th>
+                                <th>Seller</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Status</th>
+                                <th>Created</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var product in Model)
+                            {
+                                <tr class="@(product.IsDeleted ? "table-secondary text-muted" : "")">
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                        {
+                                            <img src="@product.ImageUrl" alt="@product.Name" class="rounded-3 shadow-xs" style="width:50px;height:50px;object-fit:cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="rounded-3 bg-light d-flex align-items-center justify-content-center text-secondary border" style="width:50px;height:50px;font-size:1.3rem;">
+                                                <i class="bi bi-box-seam text-muted"></i>
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-area="Admin" asp-controller="Products" asp-action="Details" asp-route-id="@product.Id" class="fw-bold text-dark d-block">
+                                            @product.Name
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="badge-modern badge-primary-modern">@product.CategoryName</span>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold text-dark">@product.SellerName</div>
+                                        <small class="text-muted">@product.SellerEmail</small>
+                                    </td>
+                                    <td class="fw-bold text-dark">$@product.Price.ToString("0.00")</td>
+                                    <td>
+                                        @if (product.AvailableQuantity == 0)
+                                        {
+                                            <span class="badge-modern badge-danger-modern">Out of Stock</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-modern badge-success-modern">@product.AvailableQuantity</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (product.IsDeleted)
+                                        {
+                                            <span class="badge-modern badge-danger-modern">Soft Deleted</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-modern badge-success-modern">Active</span>
+                                        }
+                                    </td>
+                                    <td><small class="text-muted">@product.CreatedAt.ToString("MMM dd, yyyy")</small></td>
+                                    <td class="text-end text-nowrap">
+                                        <a asp-area="Admin" asp-controller="Products" asp-action="Details" asp-route-id="@product.Id"
+                                           class="btn btn-sm btn-modern-outline me-1">
+                                            <i class="bi bi-eye"></i> Details
+                                        </a>
+
+                                        @if (!product.IsDeleted)
+                                        {
+                                            <form id="delete-form-@product.Id" asp-area="Admin" asp-controller="Products" asp-action="Delete" asp-route-id="@product.Id" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="ProductId" value="@product.Id" />
+                                                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#nxConfirmModal"
+                                                        data-confirm-title="Delete Product?"
+                                                        data-confirm-message="This product will be removed from the active marketplace catalog."
+                                                        data-confirm-target="@product.Name"
+                                                        data-confirm-note="This is a soft delete. The product can be restored later."
+                                                        data-confirm-type="danger"
+                                                        data-confirm-btn-text="Delete Product"
+                                                        data-confirm-btn-loading="Deleting..."
+                                                        data-confirm-icon="bi-trash3"
+                                                        data-form-id="delete-form-@product.Id"
+                                                        title="Delete @product.Name">
+                                                    <i class="bi bi-trash3"></i> Delete
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <form id="restore-form-@product.Id" asp-area="Admin" asp-controller="Products" asp-action="Restore" asp-route-id="@product.Id" method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="ProductId" value="@product.Id" />
+                                                <button type="button" class="btn btn-sm btn-modern-success" data-bs-toggle="modal" data-bs-target="#nxConfirmModal"
+                                                        data-confirm-title="Restore Product?"
+                                                        data-confirm-message="This product will be reinstated and become visible in the active marketplace catalog."
+                                                        data-confirm-target="@product.Name"
+                                                        data-confirm-type="success"
+                                                        data-confirm-btn-text="Restore Product"
+                                                        data-confirm-btn-loading="Restoring..."
+                                                        data-confirm-icon="bi-arrow-counterclockwise"
+                                                        data-form-id="restore-form-@product.Id"
+                                                        title="Restore @product.Name">
+                                                    <i class="bi bi-arrow-counterclockwise"></i> Restore
+                                                </button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

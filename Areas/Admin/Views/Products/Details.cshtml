@@ -1,0 +1,120 @@
+@model ECommerceMarketplace.ViewModels.AdminProduct.AdminProductDetailsVM
+@{
+    ViewData["Title"] = "Product Oversight - " + Model.Name;
+}
+
+<div class="my-4">
+    <!-- Header -->
+    <div class="page-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <h1 class="page-header-title mb-0">Product Oversight Details</h1>
+                @if (Model.IsDeleted)
+                {
+                    <span class="badge-modern badge-danger-modern fs-6 px-3 py-1">Soft Deleted</span>
+                }
+                else
+                {
+                    <span class="badge-modern badge-success-modern fs-6 px-3 py-1">Active Listing</span>
+                }
+            </div>
+            <p class="page-header-subtitle">
+                ID <span class="font-monospace text-primary">#@Model.Id</span> &bull; Listed on @Model.CreatedAt.ToString("MMM dd, yyyy HH:mm") UTC
+            </p>
+        </div>
+        <div>
+            <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="btn btn-modern-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Product Oversight
+            </a>
+        </div>
+    </div>
+
+    <div class="card-modern shadow-sm border-0">
+        <div class="card-modern-body p-4 p-lg-5">
+            <div class="row g-4">
+                <!-- Image Column -->
+                <div class="col-lg-5 text-center">
+                    <div class="bg-light rounded-4 d-flex align-items-center justify-content-center p-4 border" style="min-height: 320px;">
+                        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                        {
+                            <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid rounded shadow-xs" style="max-height: 300px; object-fit: contain;" />
+                        }
+                        else
+                        {
+                            <div class="text-secondary display-1">
+                                <i class="bi bi-box-seam text-muted"></i>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Product & Seller Info Column -->
+                <div class="col-lg-7">
+                    <div class="mb-3">
+                        <span class="badge-modern badge-primary-modern mb-2">@Model.CategoryName</span>
+                        <h2 class="fw-bold text-dark mb-2">@Model.Name</h2>
+                        <div class="fs-4 fw-extrabold text-primary mb-3">$@Model.Price.ToString("0.00")</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-dark mb-1">Description</h6>
+                        <p class="text-secondary mb-0" style="white-space: pre-line;">@Model.Description</p>
+                    </div>
+
+                    <div class="row g-3 p-3 bg-light rounded-3 border mb-4">
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block fw-semibold">Inventory Stock</small>
+                            <span class="fw-bold text-dark">@Model.AvailableQuantity units</span>
+                        </div>
+                        <div class="col-sm-6">
+                            <small class="text-muted d-block fw-semibold">Seller Attribution</small>
+                            <span class="fw-bold text-dark">@Model.SellerName</span>
+                            <small class="text-muted d-block">@Model.SellerEmail</small>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="border-top pt-3">
+                        @if (!Model.IsDeleted)
+                        {
+                            <form id="delete-form-@Model.Id" asp-area="Admin" asp-controller="Products" asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="ProductId" value="@Model.Id" />
+                                <button type="button" class="btn btn-modern-danger" data-bs-toggle="modal" data-bs-target="#nxConfirmModal"
+                                        data-confirm-title="Delete Product?"
+                                        data-confirm-message="This product will be removed from the active marketplace catalog."
+                                        data-confirm-target="@Model.Name"
+                                        data-confirm-note="This is a soft delete. The product can be restored later."
+                                        data-confirm-type="danger"
+                                        data-confirm-btn-text="Delete Product"
+                                        data-confirm-btn-loading="Deleting..."
+                                        data-confirm-icon="bi-trash3"
+                                        data-form-id="delete-form-@Model.Id">
+                                    <i class="bi bi-trash3"></i> Soft-Delete Product
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form id="restore-form-@Model.Id" asp-area="Admin" asp-controller="Products" asp-action="Restore" asp-route-id="@Model.Id" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="ProductId" value="@Model.Id" />
+                                <button type="button" class="btn btn-modern-success" data-bs-toggle="modal" data-bs-target="#nxConfirmModal"
+                                        data-confirm-title="Restore Product?"
+                                        data-confirm-message="This product will be reinstated and become visible in the active marketplace catalog."
+                                        data-confirm-target="@Model.Name"
+                                        data-confirm-type="success"
+                                        data-confirm-btn-text="Restore Product"
+                                        data-confirm-btn-loading="Restoring..."
+                                        data-confirm-icon="bi-arrow-counterclockwise"
+                                        data-form-id="restore-form-@Model.Id">
+                                    <i class="bi bi-arrow-counterclockwise"></i> Restore Product
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

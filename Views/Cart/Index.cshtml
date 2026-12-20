@@ -1,0 +1,214 @@
+@model ECommerceMarketplace.ViewModels.Cart.CartVM
+@{
+    ViewData["Title"] = "Shopping Cart";
+}
+
+<div class="my-4">
+    <!-- Header -->
+    <div class="page-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div>
+            <h1 class="page-header-title">
+                <i class="bi bi-cart3 text-primary"></i> Shopping Cart
+            </h1>
+            <p class="page-header-subtitle">Review and manage your selected items before proceeding to secure checkout.</p>
+        </div>
+        @if (!Model.IsEmpty)
+        {
+            <span class="badge-modern badge-primary-modern fs-6 px-3 py-2">
+                <i class="bi bi-bag-check me-1"></i> @Model.TotalItemCount @(Model.TotalItemCount == 1 ? "Item" : "Items") in Cart
+            </span>
+        }
+    </div>
+
+    @if (Model.IsEmpty)
+    {
+        <div class="card-modern shadow-md border-0 bg-white">
+            <div class="empty-state">
+                <div class="stat-card-icon-bubble bg-primary bg-opacity-10 text-primary mx-auto mb-3" style="width: 72px; height: 72px; font-size: 2.25rem;">
+                    <i class="bi bi-cart-x"></i>
+                </div>
+                <h3 class="empty-state-title">Your shopping cart is empty</h3>
+                <p class="empty-state-text">Explore our marketplace catalog to discover items from verified independent sellers!</p>
+                <a asp-controller="Store" asp-action="Index" class="btn btn-modern-primary btn-lg px-4">
+                    <i class="bi bi-grid me-1"></i> Browse Marketplace
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <!-- Cart Items Table Column -->
+            <div class="col-lg-8">
+                <div class="card-modern shadow-sm border-0 bg-white">
+                    <div class="card-modern-body p-0">
+                        <div class="table-responsive">
+                            <table class="table-modern table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 80px;">Product</th>
+                                        <th>Details</th>
+                                        <th>Unit Price</th>
+                                        <th style="width: 140px;" class="text-center">Quantity</th>
+                                        <th>Subtotal</th>
+                                        <th class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.Items)
+                                    {
+                                        <tr class="@(item.IsAvailable ? "" : "table-secondary text-muted")">
+                                            <!-- Image -->
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(item.ProductImageUrl))
+                                                {
+                                                    <img src="@item.ProductImageUrl" alt="@item.ProductName" class="rounded-3 shadow-xs" style="width: 60px; height: 60px; object-fit: cover;" />
+                                                }
+                                                else
+                                                {
+                                                    <div class="rounded-3 bg-light d-flex align-items-center justify-content-center text-secondary border" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                                                        <i class="bi bi-box-seam text-muted"></i>
+                                                    </div>
+                                                }
+                                            </td>
+
+                                            <!-- Details -->
+                                            <td>
+                                                <a asp-controller="Store" asp-action="Details" asp-route-id="@item.ProductId" class="fw-bold text-dark d-block">
+                                                    @item.ProductName
+                                                </a>
+                                                <small class="text-muted">@item.CategoryName</small>
+                                                <div class="mt-1">
+                                                    @if (!item.IsAvailable)
+                                                    {
+                                                        <span class="badge-modern badge-danger-modern" style="font-size: 0.7rem;">Unavailable</span>
+                                                    }
+                                                    else if (item.AvailableQuantity < item.Quantity)
+                                                    {
+                                                        <span class="badge-modern badge-warning-modern" style="font-size: 0.7rem;">Only @item.AvailableQuantity left</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge-modern badge-success-modern" style="font-size: 0.7rem;">In Stock</span>
+                                                    }
+                                                </div>
+                                            </td>
+
+                                            <!-- Unit Price -->
+                                            <td class="fw-semibold text-dark">
+                                                $@item.UnitPrice.ToString("0.00")
+                                            </td>
+
+                                            <!-- Quantity Controls -->
+                                            <td class="text-center">
+                                                <div class="d-inline-flex align-items-center justify-content-center border rounded-pill bg-light px-2 py-1 shadow-xs">
+                                                    <!-- Decrease -->
+                                                    <form asp-controller="Cart" asp-action="Decrease" method="post" class="d-inline">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+                                                        <button type="submit" class="btn btn-sm btn-link text-dark p-0 px-2 text-decoration-none fw-bold" title="Decrease Quantity">
+                                                            −
+                                                        </button>
+                                                    </form>
+
+                                                    <!-- Quantity Value -->
+                                                    <span class="fw-bold px-2 text-dark">@item.Quantity</span>
+
+                                                    <!-- Increase -->
+                                                    <form asp-controller="Cart" asp-action="Increase" method="post" class="d-inline">
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+                                                        <button type="submit" class="btn btn-sm btn-link text-dark p-0 px-2 text-decoration-none fw-bold" title="Increase Quantity"
+                                                                disabled="@(item.Quantity >= item.AvailableQuantity || !item.IsAvailable ? "disabled" : null)">
+                                                            +
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            </td>
+
+                                            <!-- Subtotal -->
+                                            <td class="fw-bold text-primary">
+                                                $@item.Subtotal.ToString("0.00")
+                                            </td>
+
+                                            <!-- Remove -->
+                                            <td class="text-end">
+                                                <form id="remove-cart-@item.CartItemId" asp-controller="Cart" asp-action="Remove" method="post" class="d-inline">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="cartItemId" value="@item.CartItemId" />
+                                                    <button type="button" class="btn btn-sm btn-outline-danger" title="Remove Item"
+                                                            data-bs-toggle="modal" data-bs-target="#nxConfirmModal"
+                                                            data-confirm-title="Remove from Cart?"
+                                                            data-confirm-message="Are you sure you want to remove this item from your cart?"
+                                                            data-confirm-target="@item.ProductName"
+                                                            data-confirm-type="danger"
+                                                            data-confirm-btn-text="Remove Item"
+                                                            data-confirm-btn-loading="Removing..."
+                                                            data-confirm-icon="bi-trash3"
+                                                            data-form-id="remove-cart-@item.CartItemId">
+                                                        <i class="bi bi-trash3"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4">
+                    <a asp-controller="Store" asp-action="Index" class="btn btn-modern-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Continue Shopping
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sticky Order Summary Card -->
+            <div class="col-lg-4">
+                <div class="card-modern shadow-lg border-0 sticky-top bg-white" style="top: 90px;">
+                    <div class="card-modern-header">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-receipt text-primary me-1"></i> Order Summary</h5>
+                    </div>
+                    <div class="card-modern-body p-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Total Quantity:</span>
+                            <span class="fw-bold text-dark">@Model.TotalItemCount @(Model.TotalItemCount == 1 ? "unit" : "units")</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Item Subtotal:</span>
+                            <span class="fw-bold text-dark">$@Model.TotalAmount.ToString("0.00")</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Estimated Shipping:</span>
+                            <span class="badge-modern badge-success-modern" style="font-size: 0.72rem;">FREE</span>
+                        </div>
+
+                        <hr class="my-3" />
+
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <span class="fs-5 fw-bold text-dark">Grand Total:</span>
+                            <span class="fs-4 fw-extrabold text-primary">$@Model.TotalAmount.ToString("0.00")</span>
+                        </div>
+
+                        <!-- Checkout CTA -->
+                        <a asp-controller="Order" asp-action="Checkout" class="btn btn-modern-primary btn-lg w-100 py-3 shadow-sm">
+                            Proceed to Checkout <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+
+                        <!-- Trust / Security Signals -->
+                        <div class="mt-4 pt-3 border-top text-center">
+                            <div class="d-flex justify-content-center gap-3 text-muted small">
+                                <span title="Protected by 256-Bit SSL"><i class="bi bi-shield-lock-fill text-success"></i> 256-bit SSL</span>
+                                <span>&bull;</span>
+                                <span title="Instant Stock Lock"><i class="bi bi-check2-circle text-primary"></i> Atomic Orders</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

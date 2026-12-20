@@ -1,0 +1,96 @@
+@model List<ECommerceMarketplace.ViewModels.SellerOrder.SellerOrderListItemVM>
+@{
+    ViewData["Title"] = "Customer Orders";
+}
+
+<div class="my-4">
+    <!-- Header -->
+    <div class="page-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div>
+            <h1 class="page-header-title">
+                <i class="bi bi-box-seam-fill text-success"></i> Customer Orders
+            </h1>
+            <p class="page-header-subtitle">Manage fulfillment, shipping status, and customer deliveries for your products.</p>
+        </div>
+        <div>
+            <span class="badge-modern badge-success-modern fs-6 px-3 py-2">
+                @Model.Count @(Model.Count == 1 ? "Order" : "Orders") Received
+            </span>
+        </div>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="card-modern shadow-sm border-0">
+            <div class="empty-state">
+                <div class="stat-card-icon-bubble bg-success bg-opacity-10 text-success mx-auto mb-3" style="width: 72px; height: 72px; font-size: 2.25rem;">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+                <h4 class="empty-state-title">No Orders Yet</h4>
+                <p class="empty-state-text">You haven't received any customer orders for your listed products yet. Make sure your inventory is active and competitively priced!</p>
+                <a asp-controller="Product" asp-action="Index" class="btn btn-modern-outline">
+                    <i class="bi bi-tags"></i> Manage Product Listings
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card-modern shadow-sm border-0">
+            <div class="card-modern-body p-0">
+                <div class="table-responsive">
+                    <table class="table-modern table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Order Number</th>
+                                <th>Date Placed</th>
+                                <th>Your Items</th>
+                                <th>Your Subtotal</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model)
+                            {
+                                var badgeClass = order.OrderStatus switch
+                                {
+                                    ECommerceMarketplace.Models.Enums.OrderStatus.Pending => "badge-warning-modern",
+                                    ECommerceMarketplace.Models.Enums.OrderStatus.Confirmed => "badge-info-modern",
+                                    ECommerceMarketplace.Models.Enums.OrderStatus.Shipped => "badge-primary-modern",
+                                    ECommerceMarketplace.Models.Enums.OrderStatus.Delivered => "badge-success-modern",
+                                    ECommerceMarketplace.Models.Enums.OrderStatus.Cancelled => "badge-danger-modern",
+                                    _ => "badge-secondary-modern"
+                                };
+
+                                <tr>
+                                    <td>
+                                        <span class="fw-bold font-monospace text-primary">#@order.OrderNumber</span>
+                                    </td>
+                                    <td>
+                                        <div>@order.OrderDate.ToString("MMM dd, yyyy")</div>
+                                        <small class="text-muted">@order.OrderDate.ToString("HH:mm") UTC</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge-modern badge-secondary-modern">
+                                            @order.SellerItemCount @(order.SellerItemCount == 1 ? "item" : "items")
+                                        </span>
+                                    </td>
+                                    <td class="fw-bold text-success">$@order.SellerTotal.ToString("0.00")</td>
+                                    <td>
+                                        <span class="badge-modern @badgeClass">@order.OrderStatus</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <a asp-controller="SellerOrder" asp-action="Details" asp-route-id="@order.OrderId" class="btn btn-sm btn-modern-outline">
+                                            Manage Order &rarr;
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

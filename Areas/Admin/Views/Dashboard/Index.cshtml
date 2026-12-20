@@ -1,0 +1,125 @@
+@model ECommerceMarketplace.ViewModels.Dashboard.AdminDashboardVM
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="my-4">
+    <!-- Header -->
+    <div class="page-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div>
+            <h1 class="page-header-title">
+                <i class="bi bi-speedometer2 text-danger"></i> Administrator Dashboard
+            </h1>
+            <p class="page-header-subtitle">Platform-wide overview, key performance indicators, and governance tools.</p>
+        </div>
+    </div>
+
+    <!-- 5 Summary Metric Cards -->
+    <div class="row g-4 mb-4">
+        <!-- 1. Total Customers -->
+        <div class="col-sm-6 col-xl">
+            <div class="stat-card-modern border-start border-primary border-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <span class="stat-card-label">Customers</span>
+                        <div class="stat-card-value text-primary">@Model.TotalCustomers</div>
+                    </div>
+                    <div class="stat-card-icon-bubble bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+                <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="small text-muted text-decoration-none fw-semibold">View users &rarr;</a>
+            </div>
+        </div>
+
+        <!-- 2. Total Sellers -->
+        <div class="col-sm-6 col-xl">
+            <div class="stat-card-modern border-start border-success border-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <span class="stat-card-label">Sellers</span>
+                        <div class="stat-card-value text-success">@Model.TotalSellers</div>
+                    </div>
+                    <div class="stat-card-icon-bubble bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-shop"></i>
+                    </div>
+                </div>
+                <a asp-area="Admin" asp-controller="SellerRequests" asp-action="Index" class="small text-muted text-decoration-none fw-semibold">Review requests &rarr;</a>
+            </div>
+        </div>
+
+        <!-- 3. Total Products -->
+        <div class="col-sm-6 col-xl">
+            <div class="stat-card-modern border-start border-info border-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <span class="stat-card-label">Products</span>
+                        <div class="stat-card-value text-info">@Model.TotalProducts</div>
+                    </div>
+                    <div class="stat-card-icon-bubble bg-info bg-opacity-10 text-info">
+                        <i class="bi bi-tags-fill"></i>
+                    </div>
+                </div>
+                <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="small text-muted text-decoration-none fw-semibold">Product oversight &rarr;</a>
+            </div>
+        </div>
+
+        <!-- 4. Total Orders -->
+        <div class="col-sm-6 col-xl">
+            <div class="stat-card-modern border-start border-dark border-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <span class="stat-card-label">Total Orders</span>
+                        <div class="stat-card-value text-dark">@Model.TotalOrders</div>
+                    </div>
+                    <div class="stat-card-icon-bubble bg-dark bg-opacity-10 text-dark">
+                        <i class="bi bi-receipt"></i>
+                    </div>
+                </div>
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="small text-muted text-decoration-none fw-semibold">Order audit &rarr;</a>
+            </div>
+        </div>
+
+        <!-- 5. Pending Orders -->
+        <div class="col-sm-6 col-xl">
+            <div class="stat-card-modern border-start border-warning border-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <span class="stat-card-label">Pending</span>
+                        <div class="stat-card-value text-warning">@Model.PendingOrders</div>
+                    </div>
+                    <div class="stat-card-icon-bubble bg-warning bg-opacity-10 text-warning">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+                </div>
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="small text-muted text-decoration-none fw-semibold">Pending queue &rarr;</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Navigation Links for Admin Modules -->
+    <div class="card-modern shadow-sm border-0">
+        <div class="card-modern-header">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-lightning-charge text-warning"></i> Platform Administration Modules</h5>
+        </div>
+        <div class="card-modern-body p-4">
+            <div class="d-flex flex-wrap gap-3">
+                <a asp-area="Admin" asp-controller="Users" asp-action="Index" class="btn btn-modern-outline">
+                    <i class="bi bi-people"></i> User Management
+                </a>
+                <a asp-area="Admin" asp-controller="SellerRequests" asp-action="Index" class="btn btn-modern-success">
+                    <i class="bi bi-file-earmark-check"></i> Seller Requests
+                </a>
+                <a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="btn btn-modern-secondary">
+                    <i class="bi bi-folder"></i> Category Management
+                </a>
+                <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="btn btn-modern-secondary">
+                    <i class="bi bi-tags"></i> Product Oversight
+                </a>
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="btn btn-modern-secondary">
+                    <i class="bi bi-receipt"></i> Global Orders
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

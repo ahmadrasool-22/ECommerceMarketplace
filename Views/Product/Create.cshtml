@@ -1,0 +1,101 @@
+@model ECommerceMarketplace.ViewModels.Product.ProductCreateVM
+@{
+    ViewData["Title"] = "Add New Product";
+}
+
+<div class="row justify-content-center my-4">
+    <div class="col-md-9 col-lg-8 col-xl-7">
+        <div class="page-header text-center mb-4">
+            <h1 class="page-header-title justify-content-center">
+                <i class="bi bi-plus-circle text-success"></i> Add New Product Listing
+            </h1>
+            <p class="page-header-subtitle">List a new item in your seller inventory to sell across the marketplace.</p>
+        </div>
+
+        <div class="card-modern shadow-lg border-0">
+            <div class="card-modern-header bg-light">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-info-circle text-success me-2"></i> Product Information</h5>
+            </div>
+            <div class="card-modern-body p-4 p-md-5">
+                <form asp-controller="Product" asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-modern alert-modern-danger py-2 small mb-3" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label-modern"></label>
+                        <input asp-for="Name" class="form-control form-control-modern" placeholder="e.g. Premium Noise Cancelling Headphones" autofocus />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label-modern"></label>
+                        <textarea asp-for="Description" class="form-control form-control-modern" rows="4"
+                                  placeholder="Describe your product specifications, features, and warranty in detail..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Price" class="form-label-modern"></label>
+                            <div class="input-group input-group-modern">
+                                <span class="input-group-text bg-light">$</span>
+                                <input asp-for="Price" class="form-control form-control-modern" placeholder="0.00" step="0.01" />
+                            </div>
+                            <span asp-validation-for="Price" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="AvailableQuantity" class="form-label-modern"></label>
+                            <div class="input-group input-group-modern">
+                                <span class="input-group-text bg-light"><i class="bi bi-boxes"></i></span>
+                                <input asp-for="AvailableQuantity" class="form-control form-control-modern" placeholder="0" />
+                            </div>
+                            <span asp-validation-for="AvailableQuantity" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="CategoryId" class="form-label-modern"></label>
+                        <select asp-for="CategoryId" class="form-select form-select-modern" asp-items="ViewBag.Categories">
+                            <option value="">-- Select a Category --</option>
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ImageUrl" class="form-label-modern"></label>
+                        <div class="input-group input-group-modern">
+                            <span class="input-group-text bg-light"><i class="bi bi-image"></i></span>
+                            <input asp-for="ImageUrl" class="form-control form-control-modern" placeholder="https://example.com/product-image.jpg" />
+                        </div>
+                        <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Live Image Preview Box -->
+                    <div class="mb-4">
+                        <label class="form-label-modern text-muted small">Image Preview</label>
+                        <div class="image-preview-box" id="imagePreviewContainer">
+                            <img id="imagePreviewImg" src="" alt="Product Preview" class="d-none" />
+                            <div id="imagePreviewPlaceholder" class="text-muted small">
+                                <i class="bi bi-card-image fs-3 d-block mb-1"></i>
+                                Enter an Image URL above to see a live preview
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 pt-3 border-top">
+                        <a asp-controller="Product" asp-action="Index" class="btn btn-modern-secondary w-100 w-sm-auto order-2 order-sm-1">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-modern-success btn-lg px-4 w-100 w-sm-auto order-1 order-sm-2">
+                            <i class="bi bi-check-lg"></i> Create Product
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

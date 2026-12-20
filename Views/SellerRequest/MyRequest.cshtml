@@ -1,0 +1,113 @@
+@model ECommerceMarketplace.Models.SellerRequest?
+@{
+    ViewData["Title"] = "My Seller Application";
+}
+
+<div class="row justify-content-center my-4">
+    <div class="col-md-8 col-lg-7">
+        <div class="card-modern shadow-lg border-0">
+            <div class="card-modern-header bg-light">
+                <h4 class="mb-0 fw-bold"><i class="bi bi-shop text-primary me-2"></i> Seller Application Status</h4>
+            </div>
+            <div class="card-modern-body p-4 p-md-5">
+                @if (Model == null)
+                {
+                    <div class="empty-state py-4">
+                        <div class="stat-card-icon-bubble bg-primary bg-opacity-10 text-primary mx-auto mb-3" style="width: 72px; height: 72px; font-size: 2.25rem;">
+                            <i class="bi bi-shop"></i>
+                        </div>
+                        <h4 class="empty-state-title">Become a Marketplace Seller</h4>
+                        <p class="empty-state-text">You haven't submitted a seller application yet. Join our platform to list and sell your products to our buyers!</p>
+                        <a asp-action="RequestSeller" class="btn btn-modern-primary btn-lg">
+                            <i class="bi bi-file-earmark-plus"></i> Apply to Become a Seller
+                        </a>
+                    </div>
+                }
+                else
+                {
+                    <div class="mb-4">
+                        @if (Model.Status == ECommerceMarketplace.Models.Enums.SellerRequestStatus.Pending)
+                        {
+                            <div class="alert alert-modern alert-modern-warning d-flex align-items-center" role="alert">
+                                <i class="bi bi-hourglass-split fs-4 me-3 text-warning"></i>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Application Under Review</h6>
+                                    <p class="mb-0 small">Your request to become a seller has been submitted and is currently awaiting administrator review.</p>
+                                </div>
+                            </div>
+                        }
+                        else if (Model.Status == ECommerceMarketplace.Models.Enums.SellerRequestStatus.Approved)
+                        {
+                            <div class="alert alert-modern alert-modern-success d-flex align-items-center" role="alert">
+                                <i class="bi bi-check-circle-fill fs-4 me-3 text-success"></i>
+                                <div>
+                                    <h6 class="fw-bold mb-1">Application Approved!</h6>
+                                    <p class="mb-0 small">Congratulations! You are now an approved seller. You can access the seller dashboard and manage your catalog.</p>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-modern alert-modern-danger" role="alert">
+                                <div class="d-flex align-items-center mb-2">
+                                    <i class="bi bi-x-circle-fill fs-4 me-2 text-danger"></i>
+                                    <h6 class="fw-bold mb-0">Application Rejected</h6>
+                                </div>
+                                <p class="mb-2 small">Your application was not approved by the administrator.</p>
+                                @if (!string.IsNullOrEmpty(Model.AdminFeedback))
+                                {
+                                    <div class="bg-white p-3 rounded-3 border border-danger-subtle text-dark small mt-2">
+                                        <strong>Administrator Feedback:</strong> @Model.AdminFeedback
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <div class="bg-light p-4 rounded-4 border">
+                        <dl class="row mb-0 gy-2">
+                            <dt class="col-sm-4 text-muted fw-semibold">Store Name:</dt>
+                            <dd class="col-sm-8 fw-bold text-dark">@Model.StoreName</dd>
+
+                            <dt class="col-sm-4 text-muted fw-semibold">Store Description:</dt>
+                            <dd class="col-sm-8 text-secondary">@Model.StoreDescription</dd>
+
+                            <dt class="col-sm-4 text-muted fw-semibold">Reason to Sell:</dt>
+                            <dd class="col-sm-8 text-secondary">@Model.Reason</dd>
+
+                            <dt class="col-sm-4 text-muted fw-semibold">Status:</dt>
+                            <dd class="col-sm-8">
+                                @if (Model.Status == ECommerceMarketplace.Models.Enums.SellerRequestStatus.Pending)
+                                {
+                                    <span class="badge-modern badge-warning-modern">Pending Review</span>
+                                }
+                                else if (Model.Status == ECommerceMarketplace.Models.Enums.SellerRequestStatus.Approved)
+                                {
+                                    <span class="badge-modern badge-success-modern">Approved</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-modern badge-danger-modern">Rejected</span>
+                                }
+                            </dd>
+
+                            <dt class="col-sm-4 text-muted fw-semibold">Submitted On:</dt>
+                            <dd class="col-sm-8 text-secondary">@Model.CreatedAt.ToString("MMM dd, yyyy HH:mm")</dd>
+
+                            @if (Model.ProcessedAt != null)
+                            {
+                                <dt class="col-sm-4 text-muted fw-semibold">Processed On:</dt>
+                                <dd class="col-sm-8 text-secondary">@Model.ProcessedAt.Value.ToString("MMM dd, yyyy HH:mm")</dd>
+                            }
+                        </dl>
+                    </div>
+                }
+            </div>
+            <div class="card-modern-footer bg-light text-end py-3">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-modern-secondary">
+                    <i class="bi bi-house-door"></i> Back to Homepage
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

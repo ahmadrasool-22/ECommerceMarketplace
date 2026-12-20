@@ -1,0 +1,54 @@
+# Build output
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.cache
+
+# Rider
+.idea/
+
+# User-specific files
+*.rsuser
+
+# ASP.NET Core local configuration
+appsettings.Development.json
+appsettings.*.local.json
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# NuGet
+*.nupkg
+.nuget/
+
+# Test results
+TestResults/
+
+# Docker local overrides
+docker-compose.override.yml
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+secrets.json
+
+# Temporary files
+*.tmp
+*.bak
+
+# ASP.NET Core user secrets
+appsettings.json
+appsettings.Production.json
+
+# Docker
+.docker/

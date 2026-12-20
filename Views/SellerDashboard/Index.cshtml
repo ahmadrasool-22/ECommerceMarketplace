@@ -1,0 +1,99 @@
+@model ECommerceMarketplace.ViewModels.Dashboard.SellerDashboardVM
+@{
+    ViewData["Title"] = "Seller Dashboard";
+}
+
+<div class="my-4">
+    <!-- Header -->
+    <div class="page-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div>
+            <h1 class="page-header-title">
+                <i class="bi bi-speedometer2 text-success"></i> Seller Dashboard
+            </h1>
+            <p class="page-header-subtitle">Overview of your store performance, active catalog listings, and order revenue.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="Product" asp-action="Create" class="btn btn-modern-success">
+                <i class="bi bi-plus-circle"></i> Add New Product
+            </a>
+        </div>
+    </div>
+
+    <!-- 3 Summary Metric Cards -->
+    <div class="row g-4 mb-4">
+        <!-- 1. My Products -->
+        <div class="col-md-4">
+            <div class="stat-card-modern border-start border-primary border-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <span class="stat-card-label">Active Listings</span>
+                        <div class="stat-card-value text-primary">@Model.MyProducts</div>
+                    </div>
+                    <div class="stat-card-icon-bubble bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-tags-fill"></i>
+                    </div>
+                </div>
+                <a asp-controller="Product" asp-action="Index" class="btn btn-sm btn-modern-outline w-100 mt-2">
+                    Manage Products <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- 2. My Orders -->
+        <div class="col-md-4">
+            <div class="stat-card-modern border-start border-info border-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <span class="stat-card-label">Customer Orders</span>
+                        <div class="stat-card-value text-info">@Model.MyOrders</div>
+                    </div>
+                    <div class="stat-card-icon-bubble bg-info bg-opacity-10 text-info">
+                        <i class="bi bi-box-seam-fill"></i>
+                    </div>
+                </div>
+                <a asp-controller="SellerOrder" asp-action="Index" class="btn btn-sm btn-modern-secondary w-100 mt-2">
+                    View Orders <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- 3. My Sales -->
+        <div class="col-md-4">
+            <div class="stat-card-modern border-start border-success border-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <span class="stat-card-label">Total Sales Volume</span>
+                        <div class="stat-card-value text-success">$@Model.MySales.ToString("N2")</div>
+                    </div>
+                    <div class="stat-card-icon-bubble bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-cash-stack"></i>
+                    </div>
+                </div>
+                <small class="text-muted d-block text-center mt-2">Calculated from non-cancelled fulfillment orders</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Panel -->
+    <div class="card-modern shadow-sm border-0">
+        <div class="card-modern-header">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-lightning-charge text-warning"></i> Seller Quick Actions</h5>
+        </div>
+        <div class="card-modern-body p-4">
+            <div class="d-flex flex-wrap gap-3">
+                <a asp-controller="Product" asp-action="Index" class="btn btn-modern-outline">
+                    <i class="bi bi-box-seam"></i> Manage Product Inventory
+                </a>
+                <a asp-controller="Product" asp-action="Create" class="btn btn-modern-success">
+                    <i class="bi bi-plus-lg"></i> Create New Product
+                </a>
+                <a asp-controller="SellerOrder" asp-action="Index" class="btn btn-modern-secondary">
+                    <i class="bi bi-receipt"></i> Process Customer Orders
+                </a>
+                <a asp-controller="Store" asp-action="Index" class="btn btn-modern-secondary">
+                    <i class="bi bi-eye"></i> View Live Marketplace
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

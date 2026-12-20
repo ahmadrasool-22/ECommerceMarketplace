@@ -1,0 +1,236 @@
+@{
+    ViewData["Title"] = "NexusMarket — Next-Gen Multi-Vendor Marketplace";
+}
+
+<!-- Hero Banner -->
+<div class="hero-banner mb-5">
+    <div class="row align-items-center gy-5">
+        <div class="col-lg-7">
+            <div class="hero-badge mb-3">
+                <i class="bi bi-stars text-primary"></i> 
+                <span>Next-Gen Multi-Vendor Marketplace</span>
+                <span class="badge bg-primary text-white rounded-pill px-2 py-0 ms-1" style="font-size: 0.7rem;">v2.0</span>
+            </div>
+            <h1 class="hero-title mb-3">
+                Discover. Shop. <span class="text-primary" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #06b6d4 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Sell.</span>
+            </h1>
+            <p class="hero-subtitle mb-4">
+                A high-performance marketplace connecting verified buyers and trusted independent sellers with atomic order fulfillment, live inventory stock locks, and authenticated customer reviews.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a asp-controller="Store" asp-action="Index" class="btn btn-modern-primary btn-lg px-4 shadow-sm">
+                    <i class="bi bi-grid-fill"></i> Browse Marketplace
+                </a>
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a asp-controller="Account" asp-action="Register" class="btn btn-modern-outline btn-lg px-4">
+                        <i class="bi bi-person-plus-fill"></i> Create Free Account
+                    </a>
+                }
+                else if (User.IsInRole("Customer"))
+                {
+                    <a asp-controller="SellerRequest" asp-action="MyRequest" class="btn btn-modern-outline btn-lg px-4">
+                        <i class="bi bi-shop"></i> Become a Seller
+                    </a>
+                }
+                else if (User.IsInRole("Seller"))
+                {
+                    <a asp-controller="SellerDashboard" asp-action="Index" class="btn btn-modern-outline btn-lg px-4">
+                        <i class="bi bi-speedometer2"></i> Seller Dashboard
+                    </a>
+                }
+                else if (User.IsInRole("Administrator"))
+                {
+                    <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-modern-outline btn-lg px-4">
+                        <i class="bi bi-speedometer2"></i> Admin Dashboard
+                    </a>
+                }
+            </div>
+
+            <!-- Trust Badges Row -->
+            <div class="d-flex flex-wrap align-items-center gap-4 mt-4 pt-3 border-top border-light">
+                <div class="d-flex align-items-center gap-2 small text-muted">
+                    <i class="bi bi-shield-check text-success fs-5"></i>
+                    <span><strong>100%</strong> Stock Locked</span>
+                </div>
+                <div class="d-flex align-items-center gap-2 small text-muted">
+                    <i class="bi bi-lightning-charge text-warning fs-5"></i>
+                    <span><strong>Instant</strong> Multi-Seller Orders</span>
+                </div>
+                <div class="d-flex align-items-center gap-2 small text-muted">
+                    <i class="bi bi-patch-check text-primary fs-5"></i>
+                    <span><strong>Verified</strong> Buyer Reviews</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-5">
+            <div class="card-modern shadow-xl border-0 bg-white p-4 p-md-5 position-relative">
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="brand-icon-wrapper" style="width: 32px; height: 32px; font-size: 1rem;">
+                            <i class="bi bi-bag-check-fill"></i>
+                        </div>
+                        <span class="fw-bold text-dark fs-6">NexusMarket Platform</span>
+                    </div>
+                    <span class="badge-modern badge-success-modern">
+                        <span class="spinner-grow spinner-grow-sm me-1" style="width: 6px; height: 6px;" role="status"></span> Live
+                    </span>
+                </div>
+
+                <div class="d-flex flex-column gap-3">
+                    <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-3">
+                        <div class="stat-card-icon-bubble bg-primary bg-opacity-10 text-primary" style="width: 44px; height: 44px; font-size: 1.25rem;">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-dark">Curated Marketplace</div>
+                            <small class="text-muted">Independent verified vendor catalog</small>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-3">
+                        <div class="stat-card-icon-bubble bg-success bg-opacity-10 text-success" style="width: 44px; height: 44px; font-size: 1.25rem;">
+                            <i class="bi bi-shop"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-dark">Verified Sellers</div>
+                            <small class="text-muted">Direct multi-vendor storefronts</small>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 border d-flex align-items-center gap-3">
+                        <div class="stat-card-icon-bubble bg-info bg-opacity-10 text-info" style="width: 44px; height: 44px; font-size: 1.25rem;">
+                            <i class="bi bi-shield-lock"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold text-dark">Atomic Stock Safety</div>
+                            <small class="text-muted">Concurrency-safe checkout</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top text-center">
+                    <a asp-controller="Store" asp-action="Index" class="btn btn-sm btn-modern-primary w-100 py-2">
+                        Explore Live Catalog <i class="bi bi-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Core Capabilities Section -->
+<div class="my-5 py-4">
+    <div class="text-center mb-5">
+        <span class="badge-modern badge-primary-modern mb-2">Architectural Excellence</span>
+        <h2 class="fw-bold text-dark">Enterprise-Grade Marketplace Capabilities</h2>
+        <p class="text-muted" style="max-width: 600px; margin: 0 auto;">Engineered with ASP.NET Core MVC, Entity Framework Core, atomic stock locking, and robust role-based security.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card-modern card-modern-hover p-4 h-100 border">
+                <div class="stat-card-icon-bubble bg-primary bg-opacity-10 text-primary mb-3">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Secure Shopping</h5>
+                <p class="text-muted small mb-0">Transactional checkout with database-level stock lock, server-side price validation, and multi-seller order splitting.</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card-modern card-modern-hover p-4 h-100 border">
+                <div class="stat-card-icon-bubble bg-success bg-opacity-10 text-success mb-3">
+                    <i class="bi bi-shop"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Verified Sellers</h5>
+                <p class="text-muted small mb-0">Multi-step seller application vetting with Administrator approval and dedicated seller fulfillment portals.</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card-modern card-modern-hover p-4 h-100 border">
+                <div class="stat-card-icon-bubble bg-info bg-opacity-10 text-info mb-3">
+                    <i class="bi bi-truck"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Order Tracking</h5>
+                <p class="text-muted small mb-0">Full order life-cycle tracking with step-by-step status progression from Pending to Delivered.</p>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card-modern card-modern-hover p-4 h-100 border">
+                <div class="stat-card-icon-bubble bg-warning bg-opacity-10 text-warning mb-3">
+                    <i class="bi bi-star-fill"></i>
+                </div>
+                <h5 class="fw-bold mb-2">Authentic Reviews</h5>
+                <p class="text-muted small mb-0">Verified Buyer verification ensuring only actual purchasers can review products and submit ratings.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Specialized Portals Section -->
+<div class="card-modern p-4 p-md-5 my-5 bg-white border-0 shadow-lg">
+    <div class="row align-items-center gy-4">
+        <div class="col-lg-6">
+            <span class="badge-modern badge-primary-modern mb-2">Multi-Role Architecture</span>
+            <h3 class="fw-bold text-dark mb-3">Tailored Experience for Every Participant</h3>
+            <p class="text-muted mb-4">Dedicated, isolated workspaces engineered specifically for each user role in the marketplace.</p>
+            
+            <div class="d-flex flex-column gap-3 mb-0">
+                <div class="d-flex align-items-start gap-3 p-3 bg-light rounded-3 border">
+                    <div class="stat-card-icon-bubble bg-primary bg-opacity-10 text-primary" style="width:40px;height:40px;font-size:1.1rem;">
+                        <i class="bi bi-bag"></i>
+                    </div>
+                    <div>
+                        <span class="fw-bold text-dark d-block">Customer Experience</span>
+                        <span class="text-muted small">Catalog discovery, price sorting, wishlist management, cart, and live order tracking.</span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start gap-3 p-3 bg-light rounded-3 border">
+                    <div class="stat-card-icon-bubble bg-success bg-opacity-10 text-success" style="width:40px;height:40px;font-size:1.1rem;">
+                        <i class="bi bi-shop"></i>
+                    </div>
+                    <div>
+                        <span class="fw-bold text-dark d-block">Seller Operations Portal</span>
+                        <span class="text-muted small">Product catalog inventory, sales analytics, fulfillment workflow, and self-purchasing guards.</span>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-start gap-3 p-3 bg-light rounded-3 border">
+                    <div class="stat-card-icon-bubble bg-danger bg-opacity-10 text-danger" style="width:40px;height:40px;font-size:1.1rem;">
+                        <i class="bi bi-shield-lock"></i>
+                    </div>
+                    <div>
+                        <span class="fw-bold text-dark d-block">Admin Oversight & Governance</span>
+                        <span class="text-muted small">Global marketplace KPIs, category taxonomy, user suspension, and application reviews.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6 text-center">
+            <div class="p-4 p-md-5 bg-light rounded-4 border shadow-xs">
+                <div class="stat-card-icon-bubble bg-primary text-white mx-auto mb-3" style="width: 60px; height: 60px; font-size: 1.75rem; background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);">
+                    <i class="bi bi-rocket-takeoff"></i>
+                </div>
+                <h4 class="fw-bold text-dark mb-2">Ready to Experience NexusMarket?</h4>
+                <p class="text-muted small mb-4" style="max-width: 360px; margin: 0 auto 1.5rem auto;">Start shopping top-rated products from independent sellers or launch your seller store today.</p>
+                <div class="d-flex flex-wrap justify-content-center gap-3">
+                    <a asp-controller="Store" asp-action="Index" class="btn btn-modern-primary px-4 py-2">
+                        <i class="bi bi-grid-fill"></i> Browse Catalog
+                    </a>
+                    @if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <a asp-controller="Account" asp-action="Register" class="btn btn-modern-outline px-4 py-2">
+                            <i class="bi bi-person-plus"></i> Join Now
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

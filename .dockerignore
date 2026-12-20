@@ -1,0 +1,16 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.idea/
+**/.git/
+**/TestResults/
+*.user
+*.suo
+*.log
+.env
+.env.*
+secrets.json
+appsettings.Development.json
+Dockerfile*
+docker-compose*
+README.md

@@ -1,0 +1,201 @@
+@model ECommerceMarketplace.ViewModels.Order.OrderDetailsVM
+@{
+    ViewData["Title"] = "Order #" + Model.OrderNumber;
+    var badgeClass = Model.OrderStatus switch
+    {
+        ECommerceMarketplace.Models.Enums.OrderStatus.Pending    => "badge-warning-modern",
+        ECommerceMarketplace.Models.Enums.OrderStatus.Confirmed  => "badge-info-modern",
+        ECommerceMarketplace.Models.Enums.OrderStatus.Shipped    => "badge-primary-modern",
+        ECommerceMarketplace.Models.Enums.OrderStatus.Delivered  => "badge-success-modern",
+        ECommerceMarketplace.Models.Enums.OrderStatus.Cancelled  => "badge-danger-modern",
+        _ => "badge-secondary-modern"
+    };
+}
+
+<div class="my-4">
+    <!-- Header -->
+    <div class="page-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <h1 class="page-header-title mb-0">Order Details</h1>
+                <span class="badge-modern @badgeClass fs-6 px-3 py-1">@Model.OrderStatus</span>
+            </div>
+            <p class="page-header-subtitle">
+                Order <span class="font-monospace fw-bold text-primary">#@Model.OrderNumber</span> &bull; Placed @Model.OrderDate.ToString("MMM dd, yyyy HH:mm") UTC
+            </p>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            @if (Model.OrderStatus == ECommerceMarketplace.Models.Enums.OrderStatus.Pending && (User.IsInRole("Customer") || User.IsInRole("Seller")))
+            {
+                <form id="cancel-order-form-@Model.Id" asp-controller="Order" asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="d-inline m-0">
+                    @Html.AntiForgeryToken()
+                    <button type="button" class="btn btn-outline-danger btn-modern"
+                            data-bs-toggle="modal" data-bs-target="#nxConfirmModal"
+                            data-confirm-title="Cancel Order?"
+                            data-confirm-message="Are you sure you want to cancel this order? This action cannot be undone and any reserved items will be returned to inventory."
+                            data-confirm-target="Order #@Model.OrderNumber"
+                            data-confirm-type="danger"
+                            data-confirm-btn-text="Cancel Order"
+                            data-confirm-btn-loading="Cancelling..."
+                            data-confirm-icon="bi-x-circle-fill"
+                            data-form-id="cancel-order-form-@Model.Id">
+                        <i class="bi bi-x-circle me-1"></i> Cancel Order
+                    </button>
+                </form>
+            }
+            <a asp-controller="Order" asp-action="Index" class="btn btn-modern-secondary">
+                <i class="bi bi-arrow-left"></i> Back to My Orders
+            </a>
+        </div>
+    </div>
+
+    <!-- Order Timeline Progress Tracker -->
+    @if (Model.OrderStatus != ECommerceMarketplace.Models.Enums.OrderStatus.Cancelled)
+    {
+        <div class="card-modern shadow-sm border-0 mb-4 p-4">
+            <div class="order-timeline">
+                <!-- 1. Pending -->
+                <div class="timeline-step @(Model.OrderStatus >= ECommerceMarketplace.Models.Enums.OrderStatus.Pending ? "completed" : "") @(Model.OrderStatus == ECommerceMarketplace.Models.Enums.OrderStatus.Pending ? "active" : "")">
+                    <div class="timeline-icon">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+                    <span class="timeline-label">Order Placed</span>
+                </div>
+
+                <!-- 2. Confirmed -->
+                <div class="timeline-step @(Model.OrderStatus >= ECommerceMarketplace.Models.Enums.OrderStatus.Confirmed ? "completed" : "") @(Model.OrderStatus == ECommerceMarketplace.Models.Enums.OrderStatus.Confirmed ? "active" : "")">
+                    <div class="timeline-icon">
+                        <i class="bi bi-check2-circle"></i>
+                    </div>
+                    <span class="timeline-label">Confirmed</span>
+                </div>
+
+                <!-- 3. Shipped -->
+                <div class="timeline-step @(Model.OrderStatus >= ECommerceMarketplace.Models.Enums.OrderStatus.Shipped ? "completed" : "") @(Model.OrderStatus == ECommerceMarketplace.Models.Enums.OrderStatus.Shipped ? "active" : "")">
+                    <div class="timeline-icon">
+                        <i class="bi bi-truck"></i>
+                    </div>
+                    <span class="timeline-label">Shipped</span>
+                </div>
+
+                <!-- 4. Delivered -->
+                <div class="timeline-step @(Model.OrderStatus == ECommerceMarketplace.Models.Enums.OrderStatus.Delivered ? "completed active" : "")">
+                    <div class="timeline-icon">
+                        <i class="bi bi-house-check"></i>
+                    </div>
+                    <span class="timeline-label">Delivered</span>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-modern alert-modern-danger mb-4 d-flex align-items-start gap-3">
+            <i class="bi bi-x-circle-fill fs-3 text-danger flex-shrink-0 mt-1"></i>
+            <div>
+                <strong class="fs-6 d-block">Order Cancelled</strong>
+                <span class="d-block small text-muted">@(!string.IsNullOrEmpty(Model.CancellationReason) ? Model.CancellationReason : "This order has been marked as cancelled.")</span>
+                @if (Model.CancelledAt.HasValue)
+                {
+                    <span class="d-block small text-muted mt-1">
+                        <i class="bi bi-clock-history me-1"></i> Cancelled on @Model.CancelledAt.Value.ToString("MMM dd, yyyy HH:mm") UTC &bull; Allocated inventory has been restored.
+                    </span>
+                }
+            </div>
+        </div>
+    }
+
+    <div class="row g-4">
+        <!-- Order Items Column -->
+        <div class="col-lg-8">
+            <div class="card-modern shadow-sm border-0 mb-4">
+                <div class="card-modern-header">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-bag-check text-primary"></i> Ordered Items</h5>
+                </div>
+                <div class="card-modern-body p-0">
+                    <div class="table-responsive">
+                        <table class="table-modern table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width: 70px;">Image</th>
+                                    <th>Product</th>
+                                    <th>Unit Price</th>
+                                    <th class="text-center">Qty</th>
+                                    <th class="text-end">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr>
+                                        <td>
+                                            @if (!string.IsNullOrEmpty(item.ProductImageUrl))
+                                             {
+                                                <img src="@item.ProductImageUrl" alt="@item.ProductName"
+                                                     class="rounded-3 shadow-xs" style="width: 55px; height: 55px; object-fit: cover;" />
+                                            }
+                                            else
+                                            {
+                                                <div class="rounded-3 bg-light d-flex align-items-center justify-content-center text-secondary border"
+                                                     style="width: 55px; height: 55px; font-size: 1.4rem;">
+                                                    <i class="bi bi-box-seam text-muted"></i>
+                                                </div>
+                                            }
+                                        </td>
+                                        <td class="fw-semibold text-dark">@item.ProductName</td>
+                                        <td>$@item.UnitPrice.ToString("0.00")</td>
+                                        <td class="text-center">
+                                            <span class="badge-modern badge-secondary-modern">@item.Quantity</span>
+                                        </td>
+                                        <td class="text-end fw-bold text-primary">$@item.SubTotal.ToString("0.00")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="bg-light">
+                                <tr>
+                                    <td colspan="4" class="text-end fw-bold fs-5 py-3">Order Total:</td>
+                                    <td class="text-end fw-extrabold fs-5 text-primary py-3">$@Model.TotalAmount.ToString("0.00")</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shipping & Details Column -->
+        <div class="col-lg-4">
+            <div class="card-modern shadow-sm border-0 mb-4">
+                <div class="card-modern-header">
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-geo-alt text-primary"></i> Shipping Destination</h6>
+                </div>
+                <div class="card-modern-body p-4">
+                    <div class="mb-3">
+                        <small class="text-muted d-block fw-semibold">Street Address</small>
+                        <span class="fw-medium text-dark">@Model.ShippingAddress</span>
+                    </div>
+                    <div class="mb-3">
+                        <small class="text-muted d-block fw-semibold">City &amp; Postal Code</small>
+                        <span class="text-dark">@Model.City, @Model.PostalCode</span>
+                    </div>
+                    <div>
+                        <small class="text-muted d-block fw-semibold">Contact Phone</small>
+                        <span class="text-dark">📞 @Model.PhoneNumber</span>
+                    </div>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.CustomerNotes))
+            {
+                <div class="card-modern shadow-sm border-0">
+                    <div class="card-modern-header">
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-chat-left-text text-primary"></i> Delivery Instructions</h6>
+                    </div>
+                    <div class="card-modern-body p-4">
+                        <p class="text-secondary mb-0 small fst-italic">"@Model.CustomerNotes"</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,74 @@
+@model ECommerceMarketplace.ViewModels.Category.CategoryCreateVM
+@{
+    ViewData["Title"] = "Create Category";
+}
+
+<div class="row justify-content-center my-4">
+    <div class="col-md-8 col-lg-7 col-xl-6">
+        <div class="page-header text-center mb-4">
+            <h1 class="page-header-title justify-content-center">
+                <i class="bi bi-folder-plus text-primary"></i> Create Category
+            </h1>
+            <p class="page-header-subtitle">Add a new taxonomy classification for marketplace products.</p>
+        </div>
+
+        <div class="card-modern shadow-lg border-0">
+            <div class="card-modern-header bg-light">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-tag text-primary me-2"></i> Category Details</h5>
+            </div>
+            <div class="card-modern-body p-4 p-md-5">
+                <form asp-area="Admin" asp-controller="Categories" asp-action="Create" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-modern alert-modern-danger py-2 small mb-3" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label-modern"></label>
+                        <input asp-for="Name" class="form-control form-control-modern" placeholder="e.g. Consumer Electronics" autofocus />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label-modern"></label>
+                        <textarea asp-for="Description" class="form-control form-control-modern" rows="3"
+                                  placeholder="Optional description describing the scope of products in this category..."></textarea>
+                        <span asp-validation-for="Description" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ImageUrl" class="form-label-modern"></label>
+                        <div class="input-group input-group-modern">
+                            <span class="input-group-text"><i class="bi bi-image"></i></span>
+                            <input asp-for="ImageUrl" class="form-control form-control-modern" placeholder="https://example.com/category-icon.jpg" />
+                        </div>
+                        <span asp-validation-for="ImageUrl" class="text-danger small"></span>
+                    </div>
+
+                    <!-- Live Image Preview Box -->
+                    <div class="mb-4">
+                        <label class="form-label-modern text-muted small">Icon / Image Preview</label>
+                        <div class="image-preview-box" id="imagePreviewContainer">
+                            <img id="imagePreviewImg" src="" alt="Category Preview" class="d-none" />
+                            <div id="imagePreviewPlaceholder" class="text-muted small">
+                                <i class="bi bi-folder2-open fs-3 d-block mb-1"></i>
+                                Enter an image URL above to see a live preview
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 pt-3 border-top">
+                        <a asp-area="Admin" asp-controller="Categories" asp-action="Index" class="btn btn-modern-secondary w-100 w-sm-auto order-2 order-sm-1">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-modern-primary btn-lg px-4 w-100 w-sm-auto order-1 order-sm-2">
+                            <i class="bi bi-check-lg"></i> Create Category
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

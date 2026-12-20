@@ -1,0 +1,97 @@
+@model List<ECommerceMarketplace.ViewModels.AdminOrder.AdminOrderListItemVM>
+@{
+    ViewData["Title"] = "Global Marketplace Orders";
+}
+
+<div class="my-4">
+    <!-- Header -->
+    <div class="page-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div>
+            <h1 class="page-header-title">
+                <i class="bi bi-receipt text-dark"></i> Global Orders Audit
+            </h1>
+            <p class="page-header-subtitle">Monitor customer transactions, cross-vendor sales volume, and order statuses platform-wide.</p>
+        </div>
+        <div>
+            <span class="badge-modern badge-secondary-modern fs-6 px-3 py-2">
+                @Model.Count @(Model.Count == 1 ? "Order" : "Orders") in System
+            </span>
+        </div>
+    </div>
+
+    <div class="card-modern shadow-sm border-0">
+        <div class="card-modern-body p-0">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="empty-state">
+                    <div class="stat-card-icon-bubble bg-dark bg-opacity-10 text-dark mx-auto mb-3" style="width: 72px; height: 72px; font-size: 2.25rem;">
+                        <i class="bi bi-receipt"></i>
+                    </div>
+                    <h4 class="empty-state-title">No Orders in Platform</h4>
+                    <p class="empty-state-text">No customer orders have been placed in the marketplace yet.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table-modern table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Order Reference</th>
+                                <th>Customer</th>
+                                <th>Date Placed</th>
+                                <th>Total Items</th>
+                                <th>Grand Total</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model)
+                            {
+                                var badgeClass = order.OrderStatus switch
+                                {
+                                    ECommerceMarketplace.Models.Enums.OrderStatus.Pending => "badge-warning-modern",
+                                    ECommerceMarketplace.Models.Enums.OrderStatus.Confirmed => "badge-info-modern",
+                                    ECommerceMarketplace.Models.Enums.OrderStatus.Shipped => "badge-primary-modern",
+                                    ECommerceMarketplace.Models.Enums.OrderStatus.Delivered => "badge-success-modern",
+                                    ECommerceMarketplace.Models.Enums.OrderStatus.Cancelled => "badge-danger-modern",
+                                    _ => "badge-secondary-modern"
+                                };
+
+                                <tr>
+                                    <td>
+                                        <span class="fw-bold font-monospace text-primary">#@order.OrderNumber</span>
+                                    </td>
+                                    <td>
+                                        <strong class="text-dark d-block">@order.CustomerName</strong>
+                                        <small class="text-muted">@order.CustomerEmail</small>
+                                    </td>
+                                    <td>
+                                        <div>@order.OrderDate.ToString("MMM dd, yyyy")</div>
+                                        <small class="text-muted">@order.OrderDate.ToString("HH:mm") UTC</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge-modern badge-secondary-modern">
+                                            @order.ItemCount @(order.ItemCount == 1 ? "item" : "items")
+                                        </span>
+                                    </td>
+                                    <td class="fw-bold text-dark fs-6">$@order.TotalAmount.ToString("0.00")</td>
+                                    <td>
+                                        <span class="badge-modern @badgeClass">@order.OrderStatus</span>
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <a asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@order.Id"
+                                           class="btn btn-sm btn-modern-outline">
+                                            <i class="bi bi-eye"></i> Audit Order &rarr;
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

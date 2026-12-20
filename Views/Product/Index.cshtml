@@ -1,0 +1,123 @@
+@model List<ECommerceMarketplace.Models.Product>
+@{
+    ViewData["Title"] = "My Product Listings";
+}
+
+<div class="my-4">
+    <!-- Header -->
+    <div class="page-header d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+        <div>
+            <h1 class="page-header-title">
+                <i class="bi bi-box-seam text-success"></i> My Product Listings
+            </h1>
+            <p class="page-header-subtitle">Manage your inventory, prices, descriptions, and catalog items.</p>
+        </div>
+        <div>
+            <a asp-controller="Product" asp-action="Create" class="btn btn-modern-success">
+                <i class="bi bi-plus-lg"></i> Add New Product
+            </a>
+        </div>
+    </div>
+
+    <div class="card-modern shadow-sm border-0">
+        <div class="card-modern-body p-0">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="empty-state">
+                    <div class="stat-card-icon-bubble bg-success bg-opacity-10 text-success mx-auto mb-3" style="width: 72px; height: 72px; font-size: 2.25rem;">
+                        <i class="bi bi-tags"></i>
+                    </div>
+                    <h4 class="empty-state-title">No Products Listed</h4>
+                    <p class="empty-state-text">You haven't listed any products in your seller store yet. Add your first item to start receiving orders!</p>
+                    <a asp-controller="Product" asp-action="Create" class="btn btn-modern-success">
+                        <i class="bi bi-plus-lg"></i> Create First Listing
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table-modern table align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th style="width:80px;">Image</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Stock</th>
+                                <th>Created</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var product in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                        {
+                                            <img src="@product.ImageUrl" alt="@product.Name" class="rounded-3 shadow-xs" style="width:56px;height:56px;object-fit:cover;" />
+                                        }
+                                        else
+                                        {
+                                            <div class="rounded-3 bg-light d-flex align-items-center justify-content-center text-secondary border" style="width:56px;height:56px;font-size:1.5rem;">
+                                                <i class="bi bi-box-seam text-muted"></i>
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold text-dark d-block">@product.Name</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-modern badge-primary-modern">
+                                            @(product.Category?.Name ?? "Unassigned")
+                                        </span>
+                                    </td>
+                                    <td class="text-success fw-bold">$@product.Price.ToString("0.00")</td>
+                                    <td>
+                                        @if (product.AvailableQuantity == 0)
+                                        {
+                                            <span class="badge-modern badge-danger-modern">Out of Stock</span>
+                                        }
+                                        else if (product.AvailableQuantity <= 5)
+                                        {
+                                            <span class="badge-modern badge-warning-modern">Low (@product.AvailableQuantity)</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-modern badge-success-modern">@product.AvailableQuantity in stock</span>
+                                        }
+                                    </td>
+                                    <td class="text-muted small">@product.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                    <td class="text-end text-nowrap">
+                                        <a asp-controller="Product" asp-action="Edit" asp-route-id="@product.Id"
+                                           class="btn btn-sm btn-modern-outline">
+                                            <i class="bi bi-pencil"></i> Edit
+                                        </a>
+                                        <form id="delete-product-@product.Id" asp-controller="Product" asp-action="Delete" asp-route-id="@product.Id"
+                                              method="post" class="d-inline ms-1">
+                                            @Html.AntiForgeryToken()
+                                            <button type="button" class="btn btn-sm btn-outline-danger"
+                                                    data-bs-toggle="modal" data-bs-target="#nxConfirmModal"
+                                                    data-confirm-title="Delete Product?"
+                                                    data-confirm-message="Are you sure you want to remove this product listing?"
+                                                    data-confirm-target="@product.Name"
+                                                    data-confirm-note="This will remove the product from the active marketplace catalog."
+                                                    data-confirm-type="danger"
+                                                    data-confirm-btn-text="Delete Product"
+                                                    data-confirm-btn-loading="Deleting..."
+                                                    data-confirm-icon="bi-trash3"
+                                                    data-form-id="delete-product-@product.Id">
+                                                <i class="bi bi-trash3"></i> Delete
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

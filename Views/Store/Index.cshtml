@@ -1,0 +1,216 @@
+@model ECommerceMarketplace.ViewModels.Product.ProductCatalogVM
+@{
+    ViewData["Title"] = "Marketplace Catalog";
+}
+
+<div class="my-4">
+    <!-- Header Banner -->
+    <div class="page-header d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+                <h1 class="page-header-title mb-0">
+                    <i class="bi bi-grid-fill text-primary"></i> Explore Marketplace
+                </h1>
+                <span class="badge-modern badge-primary-modern">Live Catalog</span>
+            </div>
+            <p class="page-header-subtitle">Discover high quality items from verified independent marketplace sellers.</p>
+        </div>
+        <div>
+            <span class="badge-modern badge-secondary-modern fs-6 px-3 py-2">
+                <i class="bi bi-box-seam text-primary me-1"></i> @Model.Products.Count @(Model.Products.Count == 1 ? "Product" : "Products") Available
+            </span>
+        </div>
+    </div>
+
+    <!-- Search, Filter & Sort Form Bar -->
+    <div class="card-modern shadow-md border-0 mb-4 bg-white">
+        <div class="card-modern-body p-3 p-md-4">
+            <form asp-controller="Store" asp-action="Index" method="get" class="row g-3 align-items-center">
+                <!-- Search Input -->
+                <div class="col-lg-4 col-md-6">
+                    <label class="form-label-modern small text-muted mb-1"><i class="bi bi-search me-1"></i> Search Catalog</label>
+                    <div class="input-group input-group-modern">
+                        <span class="input-group-text bg-light"><i class="bi bi-search text-muted"></i></span>
+                        <input type="text" name="search" value="@Model.Search" class="form-control form-control-modern" placeholder="Search by name or keyword..." />
+                    </div>
+                </div>
+
+                <!-- Category Filter -->
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label-modern small text-muted mb-1"><i class="bi bi-folder me-1"></i> Category</label>
+                    <select name="categoryId" class="form-select form-select-modern">
+                        <option value="">All Categories</option>
+                        @foreach (var cat in Model.Categories)
+                        {
+                            if (Model.CategoryId == cat.Id)
+                            {
+                                <option value="@cat.Id" selected="selected">@cat.Name</option>
+                            }
+                            else
+                            {
+                                <option value="@cat.Id">@cat.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <!-- Sort Dropdown -->
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label-modern small text-muted mb-1"><i class="bi bi-arrow-down-up me-1"></i> Sort Order</label>
+                    <select name="sort" class="form-select form-select-modern">
+                        <option value="newest" selected="@(Model.Sort == "newest" ? "selected" : null)">✨ Newest First</option>
+                        <option value="price_asc" selected="@(Model.Sort == "price_asc" ? "selected" : null)">💵 Price: Low to High</option>
+                        <option value="price_desc" selected="@(Model.Sort == "price_desc" ? "selected" : null)">💎 Price: High to Low</option>
+                    </select>
+                </div>
+
+                <!-- Filter & Reset Buttons -->
+                <div class="col-lg-2 col-md-6 d-flex gap-2 align-self-end">
+                    <button type="submit" class="btn btn-modern-primary flex-grow-1">
+                        <i class="bi bi-funnel"></i> Apply
+                    </button>
+                    @if (!string.IsNullOrEmpty(Model.Search) || Model.CategoryId.HasValue || Model.Sort != "newest")
+                    {
+                        <a asp-controller="Store" asp-action="Index" class="btn btn-modern-secondary" title="Reset Filters">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                        </a>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Product Grid -->
+    @if (Model.Products == null || !Model.Products.Any())
+    {
+        <div class="card-modern shadow-sm border-0">
+            <div class="empty-state">
+                <div class="stat-card-icon-bubble bg-primary bg-opacity-10 text-primary mx-auto mb-3" style="width: 72px; height: 72px; font-size: 2.25rem;">
+                    <i class="bi bi-search"></i>
+                </div>
+                <h4 class="empty-state-title">No Matching Products Found</h4>
+                <p class="empty-state-text">We couldn't find any products matching your filter criteria. Try searching with different keywords or resetting filters.</p>
+                <a asp-controller="Store" asp-action="Index" class="btn btn-modern-primary">
+                    <i class="bi bi-arrow-clockwise"></i> Reset All Filters
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+            @foreach (var product in Model.Products)
+            {
+                <div class="col">
+                    <div class="product-card-modern">
+                        <!-- Product Image & Category Badge -->
+                        <div class="product-img-wrapper">
+                            @if (!string.IsNullOrEmpty(product.ImageUrl))
+                            {
+                                <img src="@product.ImageUrl" alt="@product.Name" loading="lazy" />
+                            }
+                            else
+                            {
+                                <div class="text-secondary display-5">
+                                    <i class="bi bi-box-seam text-muted"></i>
+                                </div>
+                            }
+                            <span class="position-absolute top-0 start-0 m-2 badge-modern badge-secondary-modern bg-dark bg-opacity-75 text-white border-0" style="backdrop-filter: blur(8px);">
+                                @product.CategoryName
+                            </span>
+
+                            @if (!product.IsOwner)
+                            {
+                                <!-- Wishlist Quick-Action Form -->
+                                <form asp-controller="Wishlist" asp-action="Add" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@product.Id" />
+                                    <input type="hidden" name="returnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                    <button type="submit" class="product-wishlist-btn" title="Add to Wishlist">
+                                        <i class="bi bi-heart-fill"></i>
+                                    </button>
+                                </form>
+                            }
+                        </div>
+
+                        <!-- Card Body -->
+                        <div class="product-card-body">
+                            <a asp-controller="Store" asp-action="Details" asp-route-id="@product.Id" class="product-card-title" title="@product.Name">
+                                @product.Name
+                            </a>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <small class="text-muted text-truncate" style="max-width: 140px;" title="@product.SellerName">
+                                    <i class="bi bi-shop text-primary"></i> <span class="fw-semibold text-dark">@product.SellerName</span>
+                                </small>
+                                @if (product.IsOwner)
+                                {
+                                    <span class="badge-modern badge-info-modern" style="font-size: 0.72rem;">
+                                        <i class="bi bi-person-check"></i> Yours
+                                    </span>
+                                }
+                            </div>
+                            <p class="product-card-desc">
+                                @product.Description
+                            </p>
+
+                            <!-- Price & Stock Status -->
+                            <div class="d-flex justify-content-between align-items-center mt-auto pt-2 mb-3">
+                                <span class="product-card-price">$@product.Price.ToString("0.00")</span>
+                                @if (product.IsOutOfStock)
+                                {
+                                    <span class="badge-modern badge-danger-modern">Out of Stock</span>
+                                }
+                                else if (product.AvailableQuantity <= 5)
+                                {
+                                    <span class="badge-modern badge-warning-modern">Only @product.AvailableQuantity left</span>
+                                }
+                                else
+                                {
+                                    <span class="badge-modern badge-success-modern">In Stock</span>
+                                }
+                            </div>
+
+                            <!-- Card Actions -->
+                            <div class="mt-auto">
+                                @if (product.IsOwner)
+                                {
+                                    <a asp-controller="Store" asp-action="Details" asp-route-id="@product.Id" class="btn btn-modern-outline w-100 py-2">
+                                        <i class="bi bi-person-gear"></i> Managed by You
+                                    </a>
+                                }
+                                else if (product.IsOutOfStock)
+                                {
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-modern-secondary w-100" disabled>
+                                            <i class="bi bi-x-circle"></i> Out of Stock
+                                        </button>
+                                        <a asp-controller="Store" asp-action="Details" asp-route-id="@product.Id" class="btn btn-modern-outline btn-icon-square" title="View Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="d-flex gap-2">
+                                        <form asp-controller="Cart" asp-action="Add" method="post" class="flex-grow-1 add-to-cart-form">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="ProductId" value="@product.Id" />
+                                            <input type="hidden" name="Quantity" value="1" />
+                                            <input type="hidden" name="ReturnUrl" value="@Context.Request.Path@Context.Request.QueryString" />
+                                            <button type="submit" class="btn btn-modern-primary w-100">
+                                                <i class="bi bi-cart-plus"></i> Add to Cart
+                                            </button>
+                                        </form>
+                                        <a asp-controller="Store" asp-action="Details" asp-route-id="@product.Id" class="btn btn-modern-outline btn-icon-square" title="View Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

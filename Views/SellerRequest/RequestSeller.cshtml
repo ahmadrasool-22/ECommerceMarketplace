@@ -1,0 +1,60 @@
+@model ECommerceMarketplace.ViewModels.SellerRequest.SellerRequestCreateVM
+@{
+    ViewData["Title"] = "Become a Seller";
+}
+
+<div class="row justify-content-center my-4">
+    <div class="col-md-8 col-lg-7 col-xl-6">
+        <div class="page-header text-center mb-4">
+            <h1 class="page-header-title justify-content-center">
+                <i class="bi bi-shop text-primary"></i> Apply to Become a Seller
+            </h1>
+            <p class="page-header-subtitle">Join our marketplace platform to showcase and sell your products to thousands of buyers.</p>
+        </div>
+
+        <div class="card-modern shadow-lg border-0">
+            <div class="card-modern-header bg-light">
+                <h5 class="mb-0 fw-bold"><i class="bi bi-file-earmark-text text-primary me-2"></i> Store Application Form</h5>
+            </div>
+            <div class="card-modern-body p-4 p-md-5">
+                <form asp-action="RequestSeller" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="alert alert-modern alert-modern-danger py-2 small mb-3" role="alert"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="StoreName" class="form-label-modern"></label>
+                        <input asp-for="StoreName" class="form-control form-control-modern" placeholder="e.g. Apex Tech Store" autofocus />
+                        <span asp-validation-for="StoreName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="StoreDescription" class="form-label-modern"></label>
+                        <textarea asp-for="StoreDescription" class="form-control form-control-modern" rows="3"
+                                  placeholder="Describe the categories and type of products you plan to list..."></textarea>
+                        <span asp-validation-for="StoreDescription" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Reason" class="form-label-modern"></label>
+                        <textarea asp-for="Reason" class="form-control form-control-modern" rows="3"
+                                  placeholder="Why would you like to sell on our marketplace? Tell us about your business experience..."></textarea>
+                        <span asp-validation-for="Reason" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3 pt-3 border-top">
+                        <a asp-controller="Home" asp-action="Index" class="btn btn-modern-secondary w-100 w-sm-auto order-2 order-sm-1">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-modern-primary btn-lg px-4 w-100 w-sm-auto order-1 order-sm-2">
+                            <i class="bi bi-send-fill"></i> Submit Application
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
